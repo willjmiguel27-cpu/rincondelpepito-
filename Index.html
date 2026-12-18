@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Rincón del Pepito</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+  <div id="app" class="max-w-xl mx-auto p-4 pb-28">
+    <header class="flex items-center justify-between border-b border-zinc-800 pb-4 mb-5">
+      <div>
+        <h1 class="text-2xl font-bold text-orange-500">El Rincón del Pepito</h1>
+        <p id="estado-local" class="text-xs text-zinc-400">Cargando catálogo...</p>
+      </div>
+      <button id="btn-settings" type="button" class="px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm">
+        ⚙️ Ajustes
+      </button>
+    </header>
+
+    <section class="mb-6">
+      <h2 class="text-lg font-semibold text-amber-400 mb-3">Menú</h2>
+      <div id="menu-lista" class="space-y-3"></div>
+    </section>
+
+    <section class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+      <h2 class="text-lg font-semibold text-red-400">Tu pedido</h2>
+      <div id="carrito-lista" class="text-sm text-zinc-300 space-y-1">Vacío</div>
+      <label class="block text-xs text-zinc-400">
+        Zona de delivery
+        <select id="zona-select" class="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-sm"></select>
+      </label>
+      <div id="totales" class="text-sm font-semibold pt-2 border-t border-zinc-800">Total: $0.00</div>
+      <button id="btn-whatsapp" type="button" class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-400 text-zinc-950 font-bold">
+        Enviar pedido por WhatsApp
+      </button>
+    </section>
+  </div>
+
+  <div id="modal-settings" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl p-5 w-full max-w-md space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg">Ajustes locales (⚙️)</h3>
+        <button id="btn-close-settings" type="button" class="text-zinc-400">✕</button>
+      </div>
+      <label class="block text-xs text-zinc-400">
+        Tasa Bs. por USD
+        <input id="input-tasa" type="number" step="0.01" class="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-sm" />
+      </label>
+      <label class="block text-xs text-zinc-400">
+        WhatsApp (sin +)
+        <input id="input-wa" type="text" class="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-sm" />
+      </label>
+      <button id="btn-save-settings" type="button" class="w-full py-2.5 rounded-lg bg-orange-500 text-zinc-950 font-bold">
+        Guardar en este teléfono
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const PEPITO_JSON_RAW_URL = "https://raw.githubusercontent.com/willjmiguel27-cpu/rincondelpepito-/main/pepito.json";
+    const CACHE_KEY = "rincon_pepito_cache_v1";
+
+    let state = {
+      activa: true,
+      mensajeBloqueo: "Catálogo en pausa por renovación de suscripción.",
+      whatsapp: "584149022627",
+      tasaBs: 60.5,
+      zonas: [
+        { nombre: "Centro", precioUsd: 1.0 },
+        { nombre: "La Fundación", precioUsd: 2.0 }
+      ],
+      menu: [
+        { id: 1, nombre: "Pepito Mixto", precioUsd: 5.0 },
+        { id: 2, nombre: "Pepito de Lomito", precioUsd: 6.5 }
+      ],
+      carrito: {}
+    };
+
+    function bloquearPantalla(mensaje) {
+      document.body.innerHTML = `
+        <main class="min-h-screen flex items-center justify-center p-6 text-center">
+          <div class="max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+            <h1 class="text-xl font-bold text-orange-500">El Rincón del Pepito</h1>
+            <p class="text-sm text-zinc-300">${mensaje}</p>
+            <a href="https://wa.me/${state.whatsapp}" class="inline-block px-4 py-2.5 rounded-lg bg-green-500 text-zinc-950 font-bold">
+              Contactar por WhatsApp
+            </a>
+          </div>
+        </main>`;
+    }
+
+    function render() {
+      if (state.activa === false) return bloquearPantalla(state.mensajeBloqueo);
+      document.getElementById("estado-local").textContent = `Tasa: Bs. ${Number(state.tasaBs).toFixed(2)} · WA: ${state.whatsapp}`;
+
+      const menuEl = document.getElementById("menu-lista");
+      menuEl.innerHTML = state.menu.map(item => `
+        <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+          <div>
+            <div class="font-semibold">${item.nombre}</div>
+            <div class="text-xs text-zinc-400">$${Number(item.precioUsd).toFixed(2)} · Bs. ${(item.precioUsd * state.tasaBs).toFixed(2)}</div>
+          </div>
+          <button type="button" onclick="addItem(${item.id})" class="px-3 py-1.5 rounded-lg bg-orange-500 text-zinc-950 font-bold text-sm">+</button>
+        </div>`).join("");
+
+      const zonaSel = document.getElementById("zona-select");
+      const prevZona = zonaSel.value;
+      zonaSel.innerHTML = state.zonas.map((z, i) => `<option value="${i}">${z.nombre} (+$${Number(z.precioUsd).toFixed(2)})</option>`).join("");
+      if (prevZona && state.zonas[prevZona]) zonaSel.value = prevZona;
+
+      const items = Object.values(state.carrito);
+      const cartEl = document.getElementById("carrito-lista");
+      if (!items.length) {
+        cartEl.textContent = "Vacío";
+      } else {
+        cartEl.innerHTML = items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.nombre}</span><span>$${(i.qty * i.precioUsd).toFixed(2)}</span></div>`).join("");
+      }
+
+      const zona = state.zonas[zonaSel.value || 0] || { nombre: "Retiro", precioUsd: 0 };
+      const subtotal = items.reduce((acc, i) => acc + i.qty * i.precioUsd, 0);
+      const totalUsd = subtotal + Number(zona.precioUsd || 0);
+      const totalBs = totalUsd * Number(state.tasaBs || 0);
+      document.getElementById("totales").textContent = `Total: $${totalUsd.toFixed(2)} / Bs. ${totalBs.toFixed(2)}`;
+    }
+
+    window.addItem = (id) => {
+      const prod = state.menu.find(m => m.id === id);
+      if (!prod) return;
+      state.carrito[id] = state.carrito[id] ? { ...state.carrito[id], qty: state.carrito[id].qty + 1 } : { ...prod, qty: 1 };
+      render();
+    };
+
+    document.getElementById("zona-select").addEventListener("change", render);
+    document.getElementById("btn-whatsapp").addEventListener("click", () => {
+      const items = Object.values(state.carrito);
+      if (!items.length) return alert("Agrega al menos un pepito.");
+      const zona = state.zonas[document.getElementById("zona-select").value || 0] || { nombre: "Retiro", precioUsd: 0 };
+      const subtotal = items.reduce((acc, i) => acc + i.qty * i.precioUsd, 0);
+      const totalUsd = subtotal + Number(zona.precioUsd || 0);
+      const totalBs = totalUsd * Number(state.tasaBs || 0);
+      const lineas = items.map(i => `- ${i.qty}x ${i.nombre} ($${(i.qty * i.precioUsd).toFixed(2)})`).join("\n");
+      const msg = `Hola, quiero hacer este pedido en El Rincón del Pepito:\n${lineas}\nZona: ${zona.nombre} ($${Number(zona.precioUsd).toFixed(2)})\nTotal: $${totalUsd.toFixed(2)} (Bs. ${totalBs.toFixed(2)})`;
+      window.open(`https://wa.me/${state.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    const modal = document.getElementById("modal-settings");
+    document.getElementById("btn-settings").addEventListener("click", () => {
+      document.getElementById("input-tasa").value = state.tasaBs;
+      document.getElementById("input-wa").value = state.whatsapp;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    });
+    document.getElementById("btn-close-settings").addEventListener("click", () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+    document.getElementById("btn-save-settings").addEventListener("click", () => {
+      state.tasaBs = Number(document.getElementById("input-tasa").value) || state.tasaBs;
+      state.whatsapp = (document.getElementById("input-wa").value || state.whatsapp).replace(/\D/g, "");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      render();
+    });
+
+    async function init() {
+      try {
+        const res = await fetch(`${PEPITO_JSON_RAW_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remoto = await res.json();
+        state = { ...state, ...remoto };
+        localStorage.setItem(CACHE_KEY, JSON.stringify(remoto));
+      } catch (_) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) state = { ...state, ...JSON.parse(cached) };
+      }
+      render();
+    }
+    init();
+  </script>
+</body>
+      </html>
+      
