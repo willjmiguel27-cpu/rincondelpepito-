@@ -1,0 +1,14 @@
+{
+  "activa": true,
+  "mensajeBloqueo": "Catálogo en pausa por renovación de suscripción.",
+  "whatsapp": "584149022627",
+  "tasaBs": 60.5,
+  "zonas": [
+    { "nombre": "Centro", "precioUsd": 1.0 },
+    { "nombre": "La Fundación", "precioUsd": 2.0 }
+  ],
+  "menu": [
+    { "id": 1, "nombre": "Pepito Mixto", "precioUsd": 5.0 },
+    { "id": 2, "nombre": "Pepito de Lomito", "precioUsd": 6.5 }
+  ]
+}
