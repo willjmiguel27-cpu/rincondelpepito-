@@ -1,305 +1,198 @@
-
-      
-
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>El Rincón del Pepito — Menú Digital</title>
   <style>
-    :root {
-      --bg: #0b0a09; --surface: #161311; --border: #3a2d20; --text: #fff8f0;
-      --muted: #b8a898; --amber: #f59e0b; --orange: #ea580c; --green: #10b981;
-      --green-dark: #064e3b; --radius: 16px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 110px; }
-    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(11,10,9,.94); backdrop-filter: blur(10px); border-bottom: 1px solid #2a2118; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .rate-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .rate-icon { width: 34px; height: 34px; border-radius: 50%; background: rgba(245,158,11,.16); border: 1px solid var(--amber); color: var(--amber); font-weight: 800; font-size: 12px; display: grid; place-items: center; }
-    .rate-label { font-size: 10px; font-weight: 700; color: var(--amber); text-transform: uppercase; }
-    .rate-value { font-size: 13px; font-weight: 700; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
-    .rate-pill { border: 1px solid var(--amber); background: rgba(245,158,11,.12); color: #fde68a; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; }
-    .gear-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--amber); background: #1c1611; color: var(--amber); font-size: 19px; display: grid; place-items: center; cursor: pointer; }
-    .hero { margin: 12px; padding: 20px 18px; border-radius: 22px; background: linear-gradient(135deg, #7f1d1d 0%, #c2410c 52%, #f59e0b 100%); box-shadow: 0 14px 36px rgba(234,88,12,.28); }
-    .status-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .status-pill, .hours-pill { font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 999px; background: rgba(0,0,0,.42); border: 1px solid rgba(255,255,255,.22); color: #fff; }
-    .status-pill.open { border-color: #34d399; color: #a7f3d0; }
-    .status-pill.closed { border-color: #fca5a5; color: #fecaca; }
-    .hero-badge { display: inline-flex; font-size: 11px; font-weight: 800; background: rgba(0,0,0,.35); border: 1px solid rgba(253,230,138,.5); color: #fde68a; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
-    .hero-grid { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-    .hero h1 { font-size: clamp(28px, 7vw, 38px); line-height: 1.05; font-weight: 900; margin-bottom: 8px; }
-    .hero h1 span { color: #fde047; }
-    .hero p { font-size: 13px; max-width: 260px; }
-    .salsa-box { width: 92px; height: 92px; border-radius: 20px; background: rgba(11,10,9,.72); border: 1.5px solid #fde047; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .salsa-box .emoji { font-size: 32px; }
-    .salsa-box span { font-size: 10px; font-weight: 900; color: #fde047; }
-    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-    .btn-primary, .btn-secondary { border: none; border-radius: 999px; padding: 12px 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .btn-primary { background: linear-gradient(135deg, #fde047, #f59e0b); color: #1c1206; }
-    .btn-secondary { background: rgba(0,0,0,.42); color: #fff; border: 1px solid rgba(255,255,255,.28); }
-    .container { max-width: 720px; margin: 0 auto; padding: 0 12px; }
-    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 12px; }
-    .section-title { display: flex; align-items: center; gap: 10px; }
-    .section-title .bar { width: 5px; height: 28px; border-radius: 999px; background: var(--amber); }
-    .dual-badge { background: var(--green-dark); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; background: var(--surface); padding: 6px; border-radius: 16px; border: 1px solid #2c231a; margin-bottom: 14px; }
-    .tab-btn { flex: 1 0 auto; border: none; background: transparent; color: #d6c8b8; font-weight: 800; font-size: 13px; padding: 9px 14px; border-radius: 12px; cursor: pointer; }
-    .tab-btn.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #160f07; }
-    .menu-list { display: grid; gap: 12px; }
-    .card { position: relative; background: var(--surface); border: 1px solid #2f2419; border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .card.in-cart { border-color: var(--amber); }
-    .card-badge { position: absolute; top: -9px; right: 14px; background: linear-gradient(135deg, #fde047, #f59e0b); color: #1a1106; font-size: 10px; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
-    .card-top { display: flex; gap: 12px; align-items: flex-start; }
-    .card-icon { width: 58px; height: 58px; border-radius: 14px; background: #231c15; border: 1px solid #3c2e20; display: grid; place-items: center; font-size: 30px; flex-shrink: 0; }
-    .card-info { flex: 1; }
-    .card-info h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-    .card-info p { font-size: 12.5px; color: var(--muted); }
-    .price-box { text-align: right; background: #1d1712; border: 1px solid #3a2d20; border-radius: 12px; padding: 6px 10px; }
-    .price-usd { font-size: 16px; font-weight: 900; color: #fde047; }
-    .price-bs { font-size: 11px; font-weight: 700; color: #6ee7b7; }
-    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .cat-pill { font-size: 10.5px; font-weight: 800; color: #fdba74; background: rgba(234,88,12,.14); border: 1px solid rgba(234,88,12,.35); padding: 4px 10px; border-radius: 999px; }
-    .add-btn { border: none; background: linear-gradient(135deg, #fde047, #f59e0b); color: #1c1206; font-weight: 900; font-size: 13px; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
-    .qty-control { display: inline-flex; align-items: center; gap: 10px; background: #241c15; border: 1px solid var(--amber); border-radius: 999px; padding: 4px 6px; }
-    .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: none; font-weight: 900; font-size: 16px; cursor: pointer; }
-    .qty-btn.minus { background: #dc2626; color: #fff; }
-    .qty-btn.plus { background: #fde047; color: #1c1206; }
-    .qty-num { font-weight: 900; min-width: 18px; text-align: center; }
-    .cart-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 45; max-width: 700px; margin: 0 auto; background: linear-gradient(135deg, #991b1b, #ea580c, #f59e0b); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .cart-bar-left { display: flex; align-items: center; gap: 12px; }
-    .cart-badge-wrap { position: relative; font-size: 24px; }
-    .cart-count { position: absolute; top: -6px; right: -8px; background: #fde047; color: #1c1206; font-size: 11px; font-weight: 900; min-width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; }
-    .cart-total-usd { font-size: 18px; font-weight: 900; }
-    .cart-total-bs { font-size: 12px; font-weight: 800; color: #fef08a; }
-    .view-cart-btn { border: none; background: #fde047; color: #1c1206; font-weight: 900; font-size: 14px; padding: 11px 16px; border-radius: 999px; cursor: pointer; }
-    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-16px); z-index: 90; background: #059669; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; transition: .2s; }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.78); display: none; align-items: flex-end; justify-content: center; }
-    .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 680px; max-height: 92vh; background: #14110e; border: 1px solid #3a2d20; border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden; }
-    .modal.center { max-width: 360px; border-radius: 20px; margin: auto; }
-    .modal-head { padding: 14px 16px; border-bottom: 1px solid #2b2219; display: flex; align-items: center; justify-content: space-between; background: #1b1612; }
-    .close-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #443526; background: #241c15; color: #fff; cursor: pointer; }
-    .modal-body { padding: 16px; overflow-y: auto; display: grid; gap: 14px; }
-    .modal-footer { padding: 12px 16px; border-top: 1px solid #2b2219; background: #1b1612; display: flex; flex-wrap: wrap; gap: 8px; }
-    .delivery-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .delivery-option { border: 1.5px solid #3a2d20; background: #1d1712; color: #e5d8c8; border-radius: 14px; padding: 12px 10px; cursor: pointer; text-align: center; font-weight: 800; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .delivery-option .big { font-size: 26px; }
-    .delivery-option.active { border-color: var(--amber); background: rgba(245,158,11,.14); color: #fde68a; }
-    label.field-label { display: block; font-size: 12px; font-weight: 700; color: #d6c8b8; margin-bottom: 5px; }
-    input, select { width: 100%; background: #0f0c0a; border: 1px solid #3e3022; color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
-    .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #1b1612; border: 1px solid #2f2419; border-radius: 12px; padding: 10px; }
-    .summary-box { background: #1b1612; border: 1px solid #3a2d20; border-radius: 14px; padding: 12px; display: grid; gap: 6px; font-size: 14px; }
-    .summary-row { display: flex; justify-content: space-between; }
-    .summary-row.total { font-size: 16px; font-weight: 900; color: #fde047; border-top: 1px dashed #3e3022; padding-top: 8px; }
-    .wa-btn { width: 100%; border: none; background: #16a34a; color: #fff; font-weight: 900; font-size: 15px; padding: 13px; border-radius: 999px; cursor: pointer; }
-    .admin-tabs { display: flex; gap: 6px; overflow-x: auto; }
-    .admin-tab { border: 1px solid #3a2d20; background: #1c1611; color: #d6c8b8; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .admin-tab.active { background: var(--amber); color: #1c1206; }
-    .admin-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
-    .day-chip { display: flex; align-items: center; gap: 8px; background: #1c1611; border: 1px solid #3a2d20; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; }
-    .admin-item-row { background: #1b1612; border: 1px solid #33271c; border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
-    .btn-sm { border: none; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-    .btn-amber { background: var(--amber); color: #1a1106; }
-    .btn-green { background: #10b981; color: #052e16; }
-    .btn-dark { background: #292119; color: #fff; border: 1px solid #453526; }
-    .btn-red { background: #b91c1c; color: #fff; }
-    .hidden { display: none !important; }
+    :root { --bg:#0b0a09; --surface:#161311; --text:#fff8f0; --muted:#b8a898; --amber:#f59e0b; --orange:#ea580c; --green:#10b981; --green-dark:#064e3b; --radius:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding-bottom:110px; line-height:1.4; }
+    .topbar { position:sticky; top:0; z-index:40; background:rgba(11,10,9,.94); backdrop-filter:blur(10px); border-bottom:1px solid #2a2118; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .rate-wrap { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+    .rate-icon { width:34px; height:34px; border-radius:50%; background:rgba(245,158,11,.16); border:1px solid var(--amber); color:var(--amber); font-weight:800; font-size:12px; display:grid; place-items:center; flex-shrink:0; }
+    .rate-label { font-size:10px; font-weight:700; color:var(--amber); text-transform:uppercase; }
+    .rate-value { font-size:13px; font-weight:700; }
+    .topbar-right { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .rate-pill { border:1px solid var(--amber); background:rgba(245,158,11,.12); color:#fde68a; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+    .gear-btn { width:40px; height:40px; border-radius:50%; border:1px solid var(--amber); background:#1c1611; color:var(--amber); font-size:19px; display:grid; place-items:center; cursor:pointer; }
+    .hero { margin:12px; padding:20px 18px; border-radius:22px; background:linear-gradient(135deg,#7f1d1d 0%,#c2410c 52%,#f59e0b 100%); box-shadow:0 14px 36px rgba(234,88,12,.28); }
+    .status-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .status-pill,.hours-pill { font-size:11px; font-weight:800; padding:5px 12px; border-radius:999px; background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.22); color:#fff; }
+    .status-pill.open { border-color:#34d399; color:#a7f3d0; }
+    .status-pill.closed { border-color:#fca5a5; color:#fecaca; }
+    .hero-badge { display:inline-flex; font-size:11px; font-weight:800; background:rgba(0,0,0,.35); border:1px solid rgba(253,230,138,.5); color:#fde68a; padding:4px 10px; border-radius:999px; margin-bottom:10px; }
+    .hero-grid { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .hero h1 { font-size:clamp(28px,7vw,38px); line-height:1.05; font-weight:900; margin-bottom:8px; }
+    .hero h1 span { color:#fde047; }
+    .hero p { font-size:13px; max-width:260px; }
+    .salsa-box { width:92px; height:92px; border-radius:20px; background:rgba(11,10,9,.72); border:1.5px solid #fde047; display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; }
+    .salsa-box .emoji { font-size:32px; }
+    .salsa-box span { font-size:10px; font-weight:900; color:#fde047; }
+    .hero-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+    .btn-primary,.btn-secondary { border:none; border-radius:999px; padding:12px 14px; font-weight:800; font-size:14px; cursor:pointer; }
+    .btn-primary { background:linear-gradient(135deg,#fde047,#f59e0b); color:#1c1206; }
+    .btn-secondary { background:rgba(0,0,0,.42); color:#fff; border:1px solid rgba(255,255,255,.28); }
+    .container { max-width:720px; margin:0 auto; padding:0 12px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; margin:18px 0 12px; }
+    .section-title { display:flex; align-items:center; gap:10px; }
+    .section-title .bar { width:5px; height:28px; border-radius:999px; background:var(--amber); }
+    .section-title small { display:block; color:var(--muted); font-size:12px; }
+    .dual-badge { background:var(--green-dark); color:#6ee7b7; border:1px solid rgba(52,211,153,.4); padding:5px 10px; border-radius:999px; font-size:11px; font-weight:800; }
+    .tabs { display:flex; gap:8px; overflow-x:auto; background:var(--surface); padding:6px; border-radius:16px; border:1px solid #2c231a; margin-bottom:14px; }
+    .tab-btn { flex:1 0 auto; border:none; background:transparent; color:#d6c8b8; font-weight:800; font-size:13px; padding:9px 14px; border-radius:12px; cursor:pointer; }
+    .tab-btn.active { background:linear-gradient(135deg,#f59e0b,#ea580c); color:#160f07; }
+    .menu-list { display:grid; gap:12px; }
+    .card { position:relative; background:var(--surface); border:1px solid #2f2419; border-radius:var(--radius); padding:14px; display:flex; flex-direction:column; gap:12px; }
+    .card.in-cart { border-color:var(--amber); }
+    .card-badge { position:absolute; top:-9px; right:14px; background:linear-gradient(135deg,#fde047,#f59e0b); color:#1a1106; font-size:10px; font-weight:900; padding:3px 10px; border-radius:999px; }
+    .card-top { display:flex; gap:12px; align-items:flex-start; }
+    .card-icon { width:58px; height:58px; border-radius:14px; background:#231c15; border:1px solid #3c2e20; display:grid; place-items:center; font-size:30px; flex-shrink:0; }
+    .card-info { flex:1; }
+    .card-info h3 { font-size:16px; font-weight:800; margin-bottom:4px; }
+    .card-info p { font-size:12.5px; color:var(--muted); }
+    .price-box { text-align:right; background:#1d1712; border:1px solid #3a2d20; border-radius:12px; padding:6px 10px; flex-shrink:0; }
+    .price-usd { font-size:16px; font-weight:900; color:#fde047; }
+    .price-bs { font-size:11px; font-weight:700; color:#6ee7b7; }
+    .card-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .cat-pill { font-size:10.5px; font-weight:800; color:#fdba74; background:rgba(234,88,12,.14); border:1px solid rgba(234,88,12,.35); padding:4px 10px; border-radius:999px; }
+    .add-btn { border:none; background:linear-gradient(135deg,#fde047,#f59e0b); color:#1c1206; font-weight:900; font-size:13px; padding:8px 16px; border-radius:999px; cursor:pointer; }
+    .qty-control { display:inline-flex; align-items:center; gap:10px; background:#241c15; border:1px solid var(--amber); border-radius:999px; padding:4px 6px; }
+    .qty-btn { width:28px; height:28px; border-radius:50%; border:none; font-weight:900; font-size:16px; cursor:pointer; }
+    .qty-btn.minus { background:#dc2626; color:#fff; }
+    .qty-btn.plus { background:#fde047; color:#1c1206; }
+    .qty-num { font-weight:900; min-width:18px; text-align:center; }
+    .cart-bar { position:fixed; left:12px; right:12px; bottom:12px; z-index:45; max-width:700px; margin:0 auto; background:linear-gradient(135deg,#991b1b,#ea580c,#f59e0b); border-radius:18px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .cart-bar-left { display:flex; align-items:center; gap:12px; }
+    .cart-badge-wrap { position:relative; font-size:24px; }
+    .cart-count { position:absolute; top:-6px; right:-8px; background:#fde047; color:#1c1206; font-size:11px; font-weight:900; min-width:20px; height:20px; border-radius:999px; display:grid; place-items:center; }
+    .cart-total-usd { font-size:18px; font-weight:900; }
+    .cart-total-bs { font-size:12px; font-weight:800; color:#fef08a; }
+    .view-cart-btn { border:none; background:#fde047; color:#1c1206; font-weight:900; font-size:14px; padding:11px 16px; border-radius:999px; cursor:pointer; }
+    .toast { position:fixed; top:68px; left:50%; transform:translateX(-50%) translateY(-16px); z-index:90; background:#059669; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:800; opacity:0; pointer-events:none; transition:.2s; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .modal-backdrop { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.78); display:none; align-items:flex-end; justify-content:center; }
+    .modal-backdrop.open { display:flex; }
+    .modal { width:100%; max-width:680px; max-height:92vh; background:#14110e; border:1px solid #3a2d20; border-radius:22px 22px 0 0; display:flex; flex-direction:column; overflow:hidden; }
+    .modal.center { max-width:360px; border-radius:20px; margin:auto; }
+    .modal-head { padding:14px 16px; border-bottom:1px solid #2b2219; display:flex; align-items:center; justify-content:space-between; background:#1b1612; }
+    .close-btn { width:32px; height:32px; border-radius:50%; border:1px solid #443526; background:#241c15; color:#fff; cursor:pointer; }
+    .modal-body { padding:16px; overflow-y:auto; display:grid; gap:14px; }
+    .modal-footer { padding:12px 16px; border-top:1px solid #2b2219; background:#1b1612; display:flex; flex-wrap:wrap; gap:8px; }
+    .delivery-toggle { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .delivery-option { border:1.5px solid #3a2d20; background:#1d1712; color:#e5d8c8; border-radius:14px; padding:12px 10px; cursor:pointer; text-align:center; font-weight:800; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+    .delivery-option .big { font-size:26px; }
+    .delivery-option.active { border-color:var(--amber); background:rgba(245,158,11,.14); color:#fde68a; }
+    label.field-label { display:block; font-size:12px; font-weight:700; color:#d6c8b8; margin-bottom:5px; }
+    input,select { width:100%; background:#0f0c0a; border:1px solid #3e3022; color:#fff; border-radius:12px; padding:10px 12px; font-size:14px; }
+    .cart-item { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#1b1612; border:1px solid #2f2419; border-radius:12px; padding:10px; }
+    .summary-box { background:#1b1612; border:1px solid #3a2d20; border-radius:14px; padding:12px; display:grid; gap:6px; font-size:14px; }
+    .summary-row { display:flex; justify-content:space-between; }
+    .summary-row.total { font-size:16px; font-weight:900; color:#fde047; border-top:1px dashed #3e3022; padding-top:8px; }
+    .wa-btn { width:100%; border:none; background:#16a34a; color:#fff; font-weight:900; font-size:15px; padding:13px; border-radius:999px; cursor:pointer; }
+    .admin-tabs { display:flex; gap:6px; overflow-x:auto; }
+    .admin-tab { border:1px solid #3a2d20; background:#1c1611; color:#d6c8b8; padding:8px 12px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
+    .admin-tab.active { background:var(--amber); color:#1c1206; }
+    .admin-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .days-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:8px; }
+    .day-chip { display:flex; align-items:center; gap:8px; background:#1c1611; border:1px solid #3a2d20; padding:8px 10px; border-radius:10px; font-size:13px; font-weight:700; }
+    .admin-item-row { background:#1b1612; border:1px solid #33271c; border-radius:12px; padding:10px; display:grid; gap:8px; }
+    .btn-sm { border:none; border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:800; cursor:pointer; }
+    .btn-amber { background:var(--amber); color:#1a1106; }
+    .btn-green { background:#10b981; color:#052e16; }
+    .btn-dark { background:#292119; color:#fff; border:1px solid #453526; }
+    .btn-red { background:#b91c1c; color:#fff; }
+    .hidden { display:none !important; }
   </style>
 </head>
-  <body>
+<body>
   <div id="toast" class="toast">Agregado</div>
   <header class="topbar">
-    <div class="rate-wrap">
-      <div class="rate-icon">Bs.</div>
-      <div>
-        <div class="rate-label">Conversor tasa del día</div>
-        <div class="rate-value" id="topRateText">1 USD = 55,00 Bs.</div>
-      </div>
-    </div>
-    <div class="topbar-right">
-      <div class="rate-pill" id="topRatePill">TASA: 55.00</div>
-      <button class="gear-btn" id="openAdminBtn" title="Ajustes / Admin">⚙️</button>
-    </div>
+    <div class="rate-wrap"><div class="rate-icon">Bs.</div><div><div class="rate-label">Conversor tasa del día</div><div class="rate-value" id="topRateText">1 USD = 55,00 Bs.</div></div></div>
+    <div class="topbar-right"><div class="rate-pill" id="topRatePill">TASA: 55.00</div><button class="gear-btn" id="openAdminBtn" title="Ajustes / Admin">⚙️</button></div>
   </header>
   <section class="hero">
-    <div class="status-row">
-      <div class="status-pill open" id="statusPill">● ABIERTO AHORA</div>
-      <div class="hours-pill" id="hoursPill">🕒 5:30 PM – 11:30 PM</div>
-    </div>
+    <div class="status-row"><div class="status-pill open" id="statusPill">● ABIERTO AHORA</div><div class="hours-pill" id="hoursPill">🕒 5:30 PM – 11:30 PM</div></div>
     <div class="hero-badge">🔥 SABOR CALLEJERO BRUTAL</div>
-    <div class="hero-grid">
-      <div>
-        <h1>El Rincón del <span>Pepito</span></h1>
-        <p>Arma tu combo, calcula al instante en $ y Bs. y envía tu pedido directo a WhatsApp.</p>
-      </div>
-      <div class="salsa-box"><div class="emoji">🥖</div><span>FULL SALSA</span></div>
-    </div>
+    <div class="hero-grid"><div><h1>El Rincón del <span>Pepito</span></h1><p>Arma tu combo en $ y Bs. y envía directo a WhatsApp.</p></div><div class="salsa-box"><div class="emoji">🥖</div><span>FULL SALSA</span></div></div>
     <div class="hero-actions">
       <button class="btn-primary" onclick="document.getElementById('menuAnchor').scrollIntoView({behavior:'smooth'})">🍴 Explorar Menú</button>
       <button class="btn-secondary" id="heroCartBtn">🛍️ Carrito (0)</button>
     </div>
   </section>
   <main class="container" id="menuAnchor">
-    <div class="section-head">
-      <div class="section-title"><div class="bar"></div><div><h2>Nuestro Menú</h2><small>Toca + Agregar</small></div></div>
-      <div class="dual-badge">Precios $ / Bs.</div>
-    </div>
+    <div class="section-head"><div class="section-title"><div class="bar"></div><div><h2>Nuestro Menú</h2><small>Toca + Agregar</small></div></div><div class="dual-badge">Precios $ / Bs.</div></div>
     <div class="tabs" id="categoryTabs">
-      <button class="tab-btn active" data-cat="Todos">Todos</button>
-      <button class="tab-btn" data-cat="Combos">Combos</button>
-      <button class="tab-btn" data-cat="Individual">Individual</button>
-      <button class="tab-btn" data-cat="Bebidas">Bebidas</button>
-      <button class="tab-btn" data-cat="Extras">Extras</button>
+      <button class="tab-btn active" data-cat="Todos">Todos</button><button class="tab-btn" data-cat="Combos">Combos</button><button class="tab-btn" data-cat="Individual">Individual</button><button class="tab-btn" data-cat="Bebidas">Bebidas</button><button class="tab-btn" data-cat="Extras">Extras</button>
     </div>
     <div class="menu-list" id="menuList"></div>
   </main>
   <div class="cart-bar">
-    <div class="cart-bar-left">
-      <div class="cart-badge-wrap">🛒<span class="cart-count" id="cartCount">0</span></div>
-      <div><div class="cart-total-usd" id="cartTotalUsd">$0.00</div><div class="cart-total-bs" id="cartTotalBs">Bs. 0,00</div></div>
-    </div>
+    <div class="cart-bar-left"><div class="cart-badge-wrap">🛒<span class="cart-count" id="cartCount">0</span></div><div><div class="cart-total-usd" id="cartTotalUsd">$0.00</div><div class="cart-total-bs" id="cartTotalBs">Bs. 0,00</div></div></div>
     <button class="view-cart-btn" id="openCartBtn">Ver Pedido →</button>
   </div>
-  <div class="modal-backdrop" id="cartModal">
-    <div class="modal">
-      <div class="modal-head"><h3>🛍️ Tu Pedido</h3><button class="close-btn" onclick="closeModal('cartModal')">✕</button></div>
-      <div class="modal-body">
-        <div id="cartItemsContainer"></div>
-        <div>
-          <label class="field-label">¿Cómo deseas recibir tu pedido?</label>
-          <div class="delivery-toggle">
-            <button type="button" class="delivery-option active" id="optLocal" onclick="setDeliveryMode('local')"><span class="big">🏠</span><span>Retiro en Local</span><small style="color:#6ee7b7">Gratis</small></button>
-            <button type="button" class="delivery-option" id="optDelivery" onclick="setDeliveryMode('delivery')"><span class="big">🛵</span><span>Delivery</span><small style="color:#fde68a">Elegir zona</small></button>
-          </div>
-        </div>
-        <div id="deliveryFields" class="hidden" style="display:grid; gap:10px;">
-          <div><label class="field-label" for="routeSelect">Zona / ruta</label><select id="routeSelect"></select></div>
-          <div><label class="field-label" for="timeWindowSelect">Ventana horaria</label><select id="timeWindowSelect"></select></div>
-          <div><label class="field-label" for="clientAddress">Dirección exacta</label><input type="text" id="clientAddress" placeholder="Calle, casa, referencia" /></div>
-        </div>
-        <div><label class="field-label" for="clientName">Tu nombre</label><input type="text" id="clientName" placeholder="Ej: Carlos Pérez" /></div>
-        <div class="summary-box" id="cartSummary"></div>
-      </div>
-      <div class="modal-footer"><button class="wa-btn" id="sendWhatsappBtn">Enviar Pedido por WhatsApp →</button></div>
-    </div>
-  </div>
-    <div class="modal-backdrop" id="pinModal">
-    <div class="modal center">
-      <div class="modal-head"><h3>🔒 Acceso del Dueño</h3><button class="close-btn" onclick="closeModal('pinModal')">✕</button></div>
-      <div class="modal-body">
-        <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="PIN (por defecto: 2704)" />
-        <div id="pinError" style="color:#fca5a5; font-size:12px; display:none;">PIN incorrecto.</div>
-        <button class="btn-primary" id="unlockAdminBtn" style="width:100%;">Desbloquear Panel</button>
-      </div>
-    </div>
-  </div>
-  <div class="modal-backdrop" id="adminModal">
-    <div class="modal">
-      <div class="modal-head"><h3>⚙️ Panel del Dueño</h3><button class="close-btn" onclick="closeModal('adminModal')">✕</button></div>
-      <div class="modal-body">
-        <div class="admin-tabs">
-          <button class="admin-tab active" data-atab="general">General y Tasa</button>
-          <button class="admin-tab" data-atab="schedule">Horario y Días</button>
-          <button class="admin-tab" data-atab="menu">Menú y Precios</button>
-          <button class="admin-tab" data-atab="routes">20 Rutas Delivery</button>
-        </div>
-        <div id="adminMsg" style="display:none; background:#065f46; color:#a7f3d0; padding:8px 12px; border-radius:10px; font-size:12.5px; font-weight:700;"></div>
-        <div id="atab-general" class="admin-panel-tab" style="display:grid; gap:12px;">
-          <div><label class="field-label">Tasa USD (Bs.)</label><input type="number" step="0.01" id="admRate" /></div>
-          <div><label class="field-label">WhatsApp (sin +)</label><input type="text" id="admWhatsapp" placeholder="584121234567" /></div>
-          <div><label class="field-label">PIN del dueño</label><input type="text" id="admPin" maxlength="8" /></div>
-        </div>
-        <div id="atab-schedule" class="admin-panel-tab hidden" style="display:grid; gap:12px;">
-          <div><label class="field-label">Estado</label><select id="admStatusOverride"><option value="auto">Automático</option><option value="open">Forzar ABIERTO</option><option value="closed">Forzar CERRADO</option></select></div>
-          <div class="admin-grid-2">
-            <div><label class="field-label">Apertura</label><input type="time" id="admOpenTime" /></div>
-            <div><label class="field-label">Cierre</label><input type="time" id="admCloseTime" /></div>
-          </div>
-          <div class="days-grid" id="admDaysGrid"></div>
-        </div>
-        <div id="atab-menu" class="admin-panel-tab hidden" style="display:grid; gap:12px;">
-          <div class="admin-item-row" style="border-color:var(--amber);">
-            <strong style="font-size:13px; color:#fde68a;">➕ Agregar plato</strong>
-            <div class="admin-grid-2"><input type="text" id="newItemName" placeholder="Nombre" /><select id="newItemCat"><option>Combos</option><option>Individual</option><option>Bebidas</option><option>Extras</option></select></div>
-            <div class="admin-grid-2"><input type="number" step="0.01" id="newItemPrice" placeholder="Precio USD" /><input type="text" id="newItemIcon" value="🌭" /></div>
-            <input type="text" id="newItemDesc" placeholder="Descripción" />
-            <button type="button" class="btn-sm btn-amber" id="addNewItemBtn">Agregar al Menú</button>
-          </div>
-          <div id="admMenuList" style="display:grid; gap:8px;"></div>
-        </div>
-        <div id="atab-routes" class="admin-panel-tab hidden" style="display:grid; gap:8px;"><div id="admRoutesList" style="display:grid; gap:8px;"></div></div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-sm btn-amber" id="applyChangesBtn">Aplicar cambios</button>
-        <button class="btn-sm btn-green" id="saveChangesBtn">Guardar cambios</button>
-        <button class="btn-sm btn-dark" id="exportJsonBtn">Descargar Pepito.json</button>
-        <label class="btn-sm btn-dark" style="cursor:pointer;">Cargar JSON<input type="file" id="importJsonInput" accept=".json" style="display:none;" /></label>
-        <button class="btn-sm btn-red" id="lockAdminBtn">🔒 Bloquear</button>
-      </div>
-    </div>
-  </div>
-      <script>
-    const STORAGE_KEY = "el_rincon_del_pepito_v1";
-    const DAYS_LABELS = [{id:1,name:"Lunes"},{id:2,name:"Martes"},{id:3,name:"Miércoles"},{id:4,name:"Jueves"},{id:5,name:"Viernes"},{id:6,name:"Sábado"},{id:0,name:"Domingo"}];
-    const TIME_WINDOWS = ["5:30 PM – 6:15 PM","6:15 PM – 7:00 PM","7:00 PM – 7:45 PM","7:45 PM – 8:30 PM","8:30 PM – 9:15 PM","9:15 PM – 10:00 PM","10:00 PM – 10:45 PM","10:45 PM – 11:30 PM"];
-    const DEFAULT_CONFIG = {
-      rate: 55.00, whatsapp: "584121234567", pin: "2704", openTime: "17:30", closeTime: "23:30", statusOverride: "auto", openDays: [0,1,2,3,4,5,6],
-      menu: [
-        {id:"c1",name:"Combo Pepito Mixto + Papas + Refresco",category:"Combos",price:8.50,icon:"🔥",badge:"MÁS VENDIDO",desc:"Pepito mixto con queso, papas y refresco."},
-        {id:"c2",name:"Combo Dúo Callejero",category:"Combos",price:14.00,icon:"🥖",badge:"PARA 2",desc:"2 pepitos clásicos, papas y refresco 1.5L."},
-        {id:"i1",name:"Pepito de Carne Premium",category:"Individual",price:6.50,icon:"🥩",badge:"",desc:"Carne a la plancha, tocineta, maíz y queso."},
-        {id:"b1",name:"Refresco Lata 355ml",category:"Bebidas",price:1.50,icon:"🥤",badge:"",desc:"Bien frío."},
-        {id:"e1",name:"Papas con Queso",category:"Extras",price:3.00,icon:"🍟",badge:"",desc:"Papas crujientes con cheddar."}
+  <div class="modal-backdrop" id="cartModal"><div class="modal"><div class="modal-head"><h3>🛍️ Tu Pedido</h3><button class="close-btn" onclick="closeModal('cartModal')">✕</button></div><div class="modal-body"><div id="cartItemsContainer"></div><div><label class="field-label">¿Cómo deseas recibir tu pedido?</label><div class="delivery-toggle"><button type="button" class="delivery-option active" id="optLocal" onclick="setDeliveryMode('local')"><span class="big">🏠</span><span>Retiro en Local</span><small style="color:#6ee7b7">Gratis</small></button><button type="button" class="delivery-option" id="optDelivery" onclick="setDeliveryMode('delivery')"><span class="big">🛵</span><span>Delivery</span><small style="color:#fde68a">Elegir zona</small></button></div></div><div id="deliveryFields" class="hidden" style="display:grid;gap:10px;"><div><label class="field-label" for="routeSelect">Zona / ruta</label><select id="routeSelect"></select></div><div><label class="field-label" for="timeWindowSelect">Ventana horaria</label><select id="timeWindowSelect"></select></div><div><label class="field-label" for="clientAddress">Dirección exacta</label><input type="text" id="clientAddress" placeholder="Calle, casa, referencia" /></div></div><div><label class="field-label" for="clientName">Tu nombre</label><input type="text" id="clientName" placeholder="Ej: Carlos Pérez" /></div><div class="summary-box" id="cartSummary"></div></div><div class="modal-footer"><button class="wa-btn" id="sendWhatsappBtn">Enviar Pedido por WhatsApp →</button></div></div></div>
+  <div class="modal-backdrop" id="pinModal"><div class="modal center"><div class="modal-head"><h3>🔒 Acceso del Dueño</h3><button class="close-btn" onclick="closeModal('pinModal')">✕</button></div><div class="modal-body"><input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="PIN (por defecto: 2704)" /><div id="pinError" style="color:#fca5a5;font-size:12px;display:none;">PIN incorrecto.</div><button class="btn-primary" id="unlockAdminBtn" style="width:100%;">Desbloquear Panel</button></div></div></div>
+  <div class="modal-backdrop" id="adminModal"><div class="modal"><div class="modal-head"><h3>⚙️ Panel del Dueño</h3><button class="close-btn" onclick="closeModal('adminModal')">✕</button></div><div class="modal-body"><div class="admin-tabs"><button class="admin-tab active" data-atab="general">General y Tasa</button><button class="admin-tab" data-atab="schedule">Horario y Días</button><button class="admin-tab" data-atab="menu">Menú y Precios</button><button class="admin-tab" data-atab="routes">20 Rutas Delivery</button></div><div id="adminMsg" style="display:none;background:#065f46;color:#a7f3d0;padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:700;"></div><div id="atab-general" class="admin-panel-tab" style="display:grid;gap:12px;"><div><label class="field-label">Tasa USD (Bs.)</label><input type="number" step="0.01" id="admRate" /></div><div><label class="field-label">WhatsApp (sin +)</label><input type="text" id="admWhatsapp" placeholder="584121234567" /></div><div><label class="field-label">PIN del dueño</label><input type="text" id="admPin" maxlength="8" /></div></div><div id="atab-schedule" class="admin-panel-tab hidden" style="display:grid;gap:12px;"><div><label class="field-label">Estado</label><select id="admStatusOverride"><option value="auto">Automático</option><option value="open">Forzar ABIERTO</option><option value="closed">Forzar CERRADO</option></select></div><div class="admin-grid-2"><div><label class="field-label">Apertura</label><input type="time" id="admOpenTime" /></div><div><label class="field-label">Cierre</label><input type="time" id="admCloseTime" /></div></div><div class="days-grid" id="admDaysGrid"></div></div><div id="atab-menu" class="admin-panel-tab hidden" style="display:grid;gap:12px;"><div class="admin-item-row" style="border-color:var(--amber);"><strong style="font-size:13px;color:#fde68a;">➕ Agregar plato</strong><div class="admin-grid-2"><input type="text" id="newItemName" placeholder="Nombre" /><select id="newItemCat"><option>Combos</option><option>Individual</option><option>Bebidas</option><option>Extras</option></select></div><div class="admin-grid-2"><input type="number" step="0.01" id="newItemPrice" placeholder="Precio USD" /><input type="text" id="newItemIcon" value="🌭" /></div><input type="text" id="newItemDesc" placeholder="Descripción" /><button type="button" class="btn-sm btn-amber" id="addNewItemBtn">Agregar al Menú</button></div><div id="admMenuList" style="display:grid;gap:8px;"></div></div><div id="atab-routes" class="admin-panel-tab hidden" style="display:grid;gap:8px;"><div id="admRoutesList" style="display:grid;gap:8px;"></div></div></div><div class="modal-footer"><button class="btn-sm btn-amber" id="applyChangesBtn">Aplicar cambios</button><button class="btn-sm btn-green" id="saveChangesBtn">Guardar cambios</button><button class="btn-sm btn-dark" id="exportJsonBtn">Descargar Pepito.json</button><label class="btn-sm btn-dark" style="cursor:pointer;">Cargar JSON<input type="file" id="importJsonInput" accept=".json" style="display:none;" /></label><button class="btn-sm btn-red" id="lockAdminBtn">🔒 Bloquear</button></div></div></div>
+    <script>
+    const STORAGE_KEY="el_rincon_del_pepito_v1";
+    const DAYS_LABELS=[{id:1,name:"Lunes"},{id:2,name:"Martes"},{id:3,name:"Miércoles"},{id:4,name:"Jueves"},{id:5,name:"Viernes"},{id:6,name:"Sábado"},{id:0,name:"Domingo"}];
+    const TIME_WINDOWS=["5:30 PM – 6:15 PM","6:15 PM – 7:00 PM","7:00 PM – 7:45 PM","7:45 PM – 8:30 PM","8:30 PM – 9:15 PM","9:15 PM – 10:00 PM","10:00 PM – 10:45 PM","10:45 PM – 11:30 PM"];
+    const ZONES=["Centro / Plaza Bolívar","La Floresta","Las Mercedes","El Bosque","San José","Vista Alegre","Campo Claro","Zona Industrial","Altamira Norte","Los Caobos","Santa Rosa","La Castellana","El Paraíso","Sabana Grande","Cumbres de Curumo","Prados del Este","Chacao","Los Palos Grandes","Catia","El Hatillo"];
+    const ZONE_PRICES=[1.5,2,2.5,2.5,2,2.75,3,3.25,3.5,2.25,2.5,3.5,3,2.75,4,3.5,2,2.5,3,4.5];
+    const DEFAULT_CONFIG={
+      rate:55,whatsapp:"584121234567",pin:"2704",openTime:"17:30",closeTime:"23:30",statusOverride:"auto",openDays:[0,1,2,3,4,5,6],
+      menu:[
+        {id:"c1",name:"Combo Pepito Mixto + Papas + Refresco",category:"Combos",price:8.5,icon:"🔥",badge:"MÁS VENDIDO",desc:"Pepito mixto con queso, papas y refresco."},
+        {id:"c2",name:"Combo Dúo Callejero",category:"Combos",price:14,icon:"🥖",badge:"PARA 2",desc:"2 pepitos clásicos, papas y refresco 1.5L."},
+        {id:"c3",name:"Combo Perro Especial + Refresco",category:"Combos",price:4.5,icon:"🌭",badge:"",desc:"2 perros calientes con papitas y bebida."},
+        {id:"i1",name:"Pepito de Carne Premium",category:"Individual",price:6.5,icon:"🥩",badge:"",desc:"Carne a la plancha, tocineta y queso."},
+        {id:"i2",name:"Pepito de Pollo Gratinado",category:"Individual",price:6,icon:"🍗",badge:"DE LA CASA",desc:"Pechuga a la plancha con mozzarella."},
+        {id:"i3",name:"Hamburguesa Callejera Doble",category:"Individual",price:5.5,icon:"🍔",badge:"",desc:"Doble carne, jamón y queso."},
+        {id:"b1",name:"Refresco Lata 355ml",category:"Bebidas",price:1.5,icon:"🥤",badge:"",desc:"Bien frío."},
+        {id:"b2",name:"Refresco 1.5L",category:"Bebidas",price:2.8,icon:"🍾",badge:"",desc:"Botella familiar."},
+        {id:"b3",name:"Papelón con Limón",category:"Bebidas",price:1.5,icon:"🍋",badge:"DE LA CASA",desc:"Recién preparado."},
+        {id:"e1",name:"Ración de Papas con Queso",category:"Extras",price:3,icon:"🍟",badge:"",desc:"Papas con cheddar y tocineta."},
+        {id:"e2",name:"Extra de Tocineta",category:"Extras",price:1.25,icon:"🥓",badge:"",desc:"Porción adicional."}
       ],
-      routes: Array.from({length:20},(_,i)=>({id:i+1,name:`Zona ${i+1}`,price:Number((1.5+i*0.15).toFixed(2))}))
+      routes:ZONES.map((name,i)=>({id:i+1,name,price:ZONE_PRICES[i]}))
     };
-    let config = structuredClone(DEFAULT_CONFIG), cart = {}, currentCat = "Todos", deliveryMode = "local";
-    const fmtUsd = n => `$${Number(n||0).toFixed(2)}`;
-    const fmtBs = n => `Bs. ${(Number(n||0)*Number(config.rate||0)).toFixed(2).replace(".",",")}`;
-    const format12h = t => { const [h,m]=t.split(":"); const hr=parseInt(h,10); return `${hr%12||12}:${m} ${hr>=12?"PM":"AM"}`; };
-    const isStoreOpen = () => config.statusOverride==="open"?true:config.statusOverride==="closed"?false:config.openDays.includes(new Date().getDay());
-    const showToast = msg => { const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(showToast._t); showToast._t=setTimeout(()=>t.classList.remove("show"),1800); };
-    const openModal = id => document.getElementById(id).classList.add("open");
-    const closeModal = id => document.getElementById(id).classList.remove("open");
-    function renderHeader(){ document.getElementById("topRateText").textContent=`1 USD = ${Number(config.rate).toFixed(2).replace(".",",")} Bs.`; document.getElementById("topRatePill").textContent=`TASA: ${Number(config.rate).toFixed(2)}`; const open=isStoreOpen(); const sp=document.getElementById("statusPill"); sp.textContent=open?"● ABIERTO AHORA":"● CERRADO"; sp.className=`status-pill ${open?"open":"closed"}`; document.getElementById("hoursPill").textContent=`🕒 ${format12h(config.openTime)} – ${format12h(config.closeTime)}`; }
-    function renderMenu(){ const items=currentCat==="Todos"?config.menu:config.menu.filter(i=>i.category===currentCat); document.getElementById("menuList").innerHTML=items.map(item=>{ const q=cart[item.id]||0; return `<article class="card ${q>0?"in-cart":""}">${item.badge?`<span class="card-badge">✨ ${item.badge}</span>`:""}<div class="card-top"><div class="card-icon">${item.icon||"🍴"}</div><div class="card-info"><h3>${item.name}</h3><p>${item.desc||""}</p></div><div class="price-box"><div class="price-usd">${fmtUsd(item.price)}</div><div class="price-bs">${fmtBs(item.price)}</div></div></div><div class="card-bottom"><span class="cat-pill">● ${item.category}</span>${q===0?`<button class="add-btn" onclick="changeQty('${item.id}',1)">+ Agregar</button>`:`<div class="qty-control"><button class="qty-btn minus" onclick="changeQty('${item.id}',-1)">−</button><span class="qty-num">${q}</span><button class="qty-btn plus" onclick="changeQty('${item.id}',1)">+</button></div>`}</div></article>`; }).join(""); }
-    function changeQty(id,d){ const n=(cart[id]||0)+d; if(n<=0)delete cart[id]; else{ cart[id]=n; if(d>0)showToast("✓ Agregado"); } renderMenu(); updateCartBar(); if(document.getElementById("cartModal").classList.contains("open"))renderCartModal(); }
-    function getCartTotals(){ let count=0,subtotal=0; for(const[id,q]of Object.entries(cart)){ const it=config.menu.find(m=>m.id===id); if(it){ count+=q; subtotal+=it.price*q; } } let routeObj=null,deliveryFee=0; if(deliveryMode==="delivery"){ routeObj=config.routes.find(r=>r.id===Number(document.getElementById("routeSelect").value))||config.routes[0]; deliveryFee=routeObj?Number(routeObj.price):0; } return {count,subtotal,deliveryFee,total:subtotal+deliveryFee,routeObj}; }
-    function updateCartBar(){ const {count,subtotal}=getCartTotals(); document.getElementById("cartCount").textContent=count; document.getElementById("heroCartBtn").textContent=`🛍️ Carrito (${count})`; document.getElementById("cartTotalUsd").textContent=fmtUsd(subtotal); document.getElementById("cartTotalBs").textContent=fmtBs(subtotal); }
-    function populateRouteSelect(){ document.getElementById("routeSelect").innerHTML=config.routes.map(r=>`<option value="${r.id}">#${r.id} ${r.name} — ${fmtUsd(r.price)}</option>`).join(""); document.getElementById("timeWindowSelect").innerHTML=TIME_WINDOWS.map(w=>`<option value="${w}">${w}</option>`).join(""); }
-    function setDeliveryMode(m){ deliveryMode=m; document.getElementById("optLocal").classList.toggle("active",m==="local"); document.getElementById("optDelivery").classList.toggle("active",m==="delivery"); document.getElementById("deliveryFields").classList.toggle("hidden",m!=="delivery"); renderCartModal(); }
-    function renderCartModal(){ const entries=Object.entries(cart).filter(([id])=>config.menu.some(m=>m.id===id)); document.getElementById("cartItemsContainer").innerHTML=entries.length?entries.map(([id,q])=>{ const it=config.menu.find(m=>m.id===id); return `<div class="cart-item"><div><strong>${it.name}</strong><div style="font-size:12px;color:#6ee7b7">${fmtUsd(it.price*q)}</div></div><div class="qty-control"><button class="qty-btn minus" onclick="changeQty('${it.id}',-1)">−</button><span class="qty-num">${q}</span><button class="qty-btn plus" onclick="changeQty('${it.id}',1)">+</button></div></div>`; }).join(""):`<div style="text-align:center;color:var(--muted)">Carrito vacío</div>`; const {subtotal,deliveryFee,total}=getCartTotals(); document.getElementById("cartSummary").innerHTML=`<div class="summary-row"><span>Subtotal</span><span>${fmtUsd(subtotal)}</span></div><div class="summary-row"><span>${deliveryMode==="delivery"?"Delivery":"Retiro en local"}</span><span>${deliveryFee===0?"Gratis":fmtUsd(deliveryFee)}</span></div><div class="summary-row total"><span>Total</span><span>${fmtUsd(total)} / ${fmtBs(total)}</span></div>`; }
-    function sendWhatsapp(){ const {count,subtotal,deliveryFee,total,routeObj}=getCartTotals(); if(!count)return showToast("Agrega un plato"); const name=document.getElementById("clientName").value.trim()||"Cliente"; let msg=`*Nuevo Pedido — El Rincón del Pepito*\n👤 ${name}\n📦 ${deliveryMode==="delivery"?"🛵 Delivery":"🏠 Retiro en local"}\n`; if(deliveryMode==="delivery")msg+=`📍 ${routeObj.name} (${fmtUsd(deliveryFee)})\n🗺️ ${document.getElementById("clientAddress").value.trim()||"Sin dirección"}\n`; msg+=`\n*TOTAL: ${fmtUsd(total)} | ${fmtBs(total)}*`; window.open(`https://wa.me/${(config.whatsapp||"").replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`,"_blank"); }
-    function loadAdminForm(){ document.getElementById("admRate").value=config.rate; document.getElementById("admWhatsapp").value=config.whatsapp; document.getElementById("admPin").value=config.pin; document.getElementById("admStatusOverride").value=config.statusOverride; document.getElementById("admOpenTime").value=config.openTime; document.getElementById("admCloseTime").value=config.closeTime; document.getElementById("admDaysGrid").innerHTML=DAYS_LABELS.map(d=>`<label class="day-chip"><input type="checkbox" class="adm-day-cb" value="${d.id}" ${config.openDays.includes(d.id)?"checked":""}/><span>${d.name}</span></label>`).join(""); renderAdminMenu(); renderAdminRoutes(); }
-    function renderAdminMenu(){ document.getElementById("admMenuList").innerHTML=config.menu.map((it,i)=>`<div class="admin-item-row"><div class="admin-grid-2"><input value="${it.name}" onchange="config.menu[${i}].name=this.value"/><input type="number" step="0.01" value="${it.price}" onchange="config.menu[${i}].price=parseFloat(this.value)||0"/></div><button type="button" class="btn-sm btn-red" onclick="config.menu.splice(${i},1);renderAdminMenu()">Eliminar</button></div>`).join(""); }
-    function renderAdminRoutes(){ document.getElementById("admRoutesList").innerHTML=config.routes.map((r,i)=>`<div class="admin-item-row"><div class="admin-grid-2"><input value="${r.name}" onchange="config.routes[${i}].name=this.value"/><input type="number" step="0.01" value="${r.price}" onchange="config.routes[${i}].price=parseFloat(this.value)||0"/></div></div>`).join(""); }
-    function collectAdminInputs(){ config.rate=parseFloat(document.getElementById("admRate").value)||config.rate; config.whatsapp=document.getElementById("admWhatsapp").value.trim()||config.whatsapp; config.pin=document.getElementById("admPin").value.trim()||"2704"; config.statusOverride=document.getElementById("admStatusOverride").value; config.openTime=document.getElementById("admOpenTime").value||"17:30"; config.closeTime=document.getElementById("admCloseTime").value||"23:30"; config.openDays=[...document.querySelectorAll(".adm-day-cb:checked")].map(c=>Number(c.value)); }
-    function refreshAll(){ renderHeader(); renderMenu(); populateRouteSelect(); updateCartBar(); }
-    function showAdminBanner(t){ const m=document.getElementById("adminMsg"); m.textContent=t; m.style.display="block"; setTimeout(()=>m.style.display="none",2500); }
-    document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>{ document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); currentCat=b.dataset.cat; renderMenu(); });
-    document.querySelectorAll(".admin-tab").forEach(b=>b.onclick=()=>{ document.querySelectorAll(".admin-tab").forEach(x=>x.classList.remove("active")); b.classList.add("active"); document.querySelectorAll(".admin-panel-tab").forEach(p=>p.classList.add("hidden")); document.getElementById(`atab-${b.dataset.atab}`).classList.remove("hidden"); });
-    document.getElementById("openCartBtn").onclick=document.getElementById("heroCartBtn").onclick=()=>{ renderCartModal(); openModal("cartModal"); };
+    let config=structuredClone(DEFAULT_CONFIG),cart={},currentCat="Todos",deliveryMode="local";
+    const fmtUsd=n=>`$${Number(n||0).toFixed(2)}`,fmtBs=n=>`Bs. ${(Number(n||0)*Number(config.rate||0)).toFixed(2).replace(".",",")}`;
+    const format12h=t=>{const[h,m]=(t||"17:30").split(":"),hr=parseInt(h,10);return`${hr%12||12}:${m} ${hr>=12?"PM":"AM"}`;};
+    function isStoreOpen(){if(config.statusOverride==="open")return true;if(config.statusOverride==="closed")return false;const d=new Date();if(!config.openDays.includes(d.getDay()))return false;const c=d.getHours()*60+d.getMinutes(),[oh,om]=config.openTime.split(":").map(Number),[ch,cm]=config.closeTime.split(":").map(Number),o=oh*60+om,cl=ch*60+cm;return cl>=o?c>=o&&c<=cl:c>=o||c<=cl;}
+    const showToast=msg=>{const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove("show"),1800);};
+    const openModal=id=>document.getElementById(id).classList.add("open"),closeModal=id=>document.getElementById(id).classList.remove("open");
+    function renderHeader(){document.getElementById("topRateText").textContent=`1 USD = ${Number(config.rate).toFixed(2).replace(".",",")} Bs.`;document.getElementById("topRatePill").textContent=`TASA: ${Number(config.rate).toFixed(2)}`;const o=isStoreOpen(),sp=document.getElementById("statusPill");sp.textContent=o?"● ABIERTO AHORA":"● CERRADO";sp.className=`status-pill ${o?"open":"closed"}`;document.getElementById("hoursPill").textContent=`🕒 ${format12h(config.openTime)} – ${format12h(config.closeTime)}`;}
+    function renderMenu(){const items=currentCat==="Todos"?config.menu:config.menu.filter(i=>i.category===currentCat);document.getElementById("menuList").innerHTML=items.map(item=>{const q=cart[item.id]||0;return`<article class="card ${q>0?"in-cart":""}">${item.badge?`<span class="card-badge">✨ ${item.badge}</span>`:""}<div class="card-top"><div class="card-icon">${item.icon||"🍴"}</div><div class="card-info"><h3>${item.name}</h3><p>${item.desc||""}</p></div><div class="price-box"><div class="price-usd">${fmtUsd(item.price)}</div><div class="price-bs">${fmtBs(item.price)}</div></div></div><div class="card-bottom"><span class="cat-pill">● ${item.category}</span>${q===0?`<button class="add-btn" onclick="changeQty('${item.id}',1)">+ Agregar</button>`:`<div class="qty-control"><button class="qty-btn minus" onclick="changeQty('${item.id}',-1)">−</button><span class="qty-num">${q}</span><button class="qty-btn plus" onclick="changeQty('${item.id}',1)">+</button></div>`}</div></article>`;}).join("");}
+    function changeQty(id,d){const n=(cart[id]||0)+d;if(n<=0)delete cart[id];else{cart[id]=n;if(d>0)showToast("✓ Agregado");}renderMenu();updateCartBar();if(document.getElementById("cartModal").classList.contains("open"))renderCartModal();}
+    function getCartTotals(){let count=0,subtotal=0;for(const[id,q]of Object.entries(cart)){const it=config.menu.find(m=>m.id===id);if(it){count+=q;subtotal+=it.price*q;}}let routeObj=null,deliveryFee=0;if(deliveryMode==="delivery"){routeObj=config.routes.find(r=>r.id===Number(document.getElementById("routeSelect").value))||config.routes[0];deliveryFee=routeObj?Number(routeObj.price):0;}return{count,subtotal,deliveryFee,total:subtotal+deliveryFee,routeObj};}
+    function updateCartBar(){const{count,subtotal}=getCartTotals();document.getElementById("cartCount").textContent=count;document.getElementById("heroCartBtn").textContent=`🛍️ Carrito (${count})`;document.getElementById("cartTotalUsd").textContent=fmtUsd(subtotal);document.getElementById("cartTotalBs").textContent=fmtBs(subtotal);}
+    function populateRouteSelect(){document.getElementById("routeSelect").innerHTML=config.routes.map(r=>`<option value="${r.id}">#${r.id} ${r.name} — ${fmtUsd(r.price)}</option>`).join("");document.getElementById("timeWindowSelect").innerHTML=TIME_WINDOWS.map(w=>`<option value="${w}">${w}</option>`).join("");}
+    function setDeliveryMode(m){deliveryMode=m;document.getElementById("optLocal").classList.toggle("active",m==="local");document.getElementById("optDelivery").classList.toggle("active",m==="delivery");document.getElementById("deliveryFields").classList.toggle("hidden",m!=="delivery");renderCartModal();}
+    function renderCartModal(){const entries=Object.entries(cart).filter(([id])=>config.menu.some(m=>m.id===id));document.getElementById("cartItemsContainer").innerHTML=entries.length?entries.map(([id,q])=>{const it=config.menu.find(m=>m.id===id);return`<div class="cart-item"><div><strong>${it.name}</strong><div style="font-size:12px;color:#6ee7b7">${fmtUsd(it.price*q)}</div></div><div class="qty-control"><button class="qty-btn minus" onclick="changeQty('${it.id}',-1)">−</button><span class="qty-num">${q}</span><button class="qty-btn plus" onclick="changeQty('${it.id}',1)">+</button></div></div>`;}).join(""):`<div style="text-align:center;color:var(--muted)">Carrito vacío</div>`;const{subtotal,deliveryFee,total}=getCartTotals();document.getElementById("cartSummary").innerHTML=`<div class="summary-row"><span>Subtotal</span><span>${fmtUsd(subtotal)}</span></div><div class="summary-row"><span>${deliveryMode==="delivery"?"Delivery":"Retiro en local"}</span><span>${deliveryFee===0?"Gratis":fmtUsd(deliveryFee)}</span></div><div class="summary-row total"><span>Total</span><span>${fmtUsd(total)} / ${fmtBs(total)}</span></div>`;}
+    function sendWhatsapp(){const{count,deliveryFee,total,routeObj}=getCartTotals();if(!count)return showToast("Agrega un plato");const name=document.getElementById("clientName").value.trim()||"Cliente";let msg=`*Nuevo Pedido — El Rincón del Pepito*\n👤 ${name}\n📦 ${deliveryMode==="delivery"?"🛵 Delivery":"🏠 Retiro en local"}\n`;if(deliveryMode==="delivery")msg+=`📍 ${routeObj.name} (${fmtUsd(deliveryFee)})\n🗺️ ${document.getElementById("clientAddress").value.trim()||"Sin dirección"}\n🕒 ${document.getElementById("timeWindowSelect").value}\n`;msg+=`\n*TOTAL: ${fmtUsd(total)} | ${fmtBs(total)}*\nTasa: ${Number(config.rate).toFixed(2)} Bs/USD`;window.open(`https://wa.me/${(config.whatsapp||"").replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`,"_blank");}
+    function loadAdminForm(){document.getElementById("admRate").value=config.rate;document.getElementById("admWhatsapp").value=config.whatsapp;document.getElementById("admPin").value=config.pin;document.getElementById("admStatusOverride").value=config.statusOverride;document.getElementById("admOpenTime").value=config.openTime;document.getElementById("admCloseTime").value=config.closeTime;document.getElementById("admDaysGrid").innerHTML=DAYS_LABELS.map(d=>`<label class="day-chip"><input type="checkbox" class="adm-day-cb" value="${d.id}" ${config.openDays.includes(d.id)?"checked":""}/><span>${d.name}</span></label>`).join("");renderAdminMenu();renderAdminRoutes();}
+    function renderAdminMenu(){document.getElementById("admMenuList").innerHTML=config.menu.map((it,i)=>`<div class="admin-item-row"><div class="admin-grid-2"><input value="${it.name}" onchange="config.menu[${i}].name=this.value"/><input type="number" step="0.01" value="${it.price}" onchange="config.menu[${i}].price=parseFloat(this.value)||0"/></div><button type="button" class="btn-sm btn-red" onclick="config.menu.splice(${i},1);renderAdminMenu()">Eliminar</button></div>`).join("");}
+    function renderAdminRoutes(){document.getElementById("admRoutesList").innerHTML=config.routes.map((r,i)=>`<div class="admin-item-row"><div class="admin-grid-2"><input value="${r.name}" onchange="config.routes[${i}].name=this.value"/><input type="number" step="0.01" value="${r.price}" onchange="config.routes[${i}].price=parseFloat(this.value)||0"/></div></div>`).join("");}
+    function collectAdminInputs(){config.rate=parseFloat(document.getElementById("admRate").value)||config.rate;config.whatsapp=document.getElementById("admWhatsapp").value.trim()||config.whatsapp;config.pin=document.getElementById("admPin").value.trim()||"2704";config.statusOverride=document.getElementById("admStatusOverride").value;config.openTime=document.getElementById("admOpenTime").value||"17:30";config.closeTime=document.getElementById("admCloseTime").value||"23:30";config.openDays=[...document.querySelectorAll(".adm-day-cb:checked")].map(c=>Number(c.value));}
+    function refreshAll(){renderHeader();renderMenu();populateRouteSelect();updateCartBar();}
+    function showAdminBanner(t){const m=document.getElementById("adminMsg");m.textContent=t;m.style.display="block";setTimeout(()=>m.style.display="none",2500);}
+    document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");currentCat=b.dataset.cat;renderMenu();});
+    document.querySelectorAll(".admin-tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".admin-tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".admin-panel-tab").forEach(p=>p.classList.add("hidden"));document.getElementById(`atab-${b.dataset.atab}`).classList.remove("hidden");});
+    document.getElementById("openCartBtn").onclick=document.getElementById("heroCartBtn").onclick=()=>{renderCartModal();openModal("cartModal");};
     document.getElementById("routeSelect").onchange=renderCartModal;
     document.getElementById("sendWhatsappBtn").onclick=sendWhatsapp;
-    document.getElementById("openAdminBtn").onclick=()=>{ document.getElementById("pinInput").value=""; document.getElementById("pinError").style.display="none"; openModal("pinModal"); };
-    document.getElementById("unlockAdminBtn").onclick=()=>{ if(document.getElementById("pinInput").value===String(config.pin)){ closeModal("pinModal"); loadAdminForm(); openModal("adminModal"); }else document.getElementById("pinError").style.display="block"; };
-    document.getElementById("addNewItemBtn").onclick=()=>{ const name=document.getElementById("newItemName").value.trim(), price=parseFloat(document.getElementById("newItemPrice").value); if(!name||isNaN(price))return showToast("Completa datos"); config.menu.push({id:"m"+Date.now(),name,category:document.getElementById("newItemCat").value,price,icon:document.getElementById("newItemIcon").value||"🍴",badge:"",desc:document.getElementById("newItemDesc").value.trim()}); renderAdminMenu(); showAdminBanner("Plato agregado."); };
-    document.getElementById("applyChangesBtn").onclick=()=>{ collectAdminInputs(); refreshAll(); showAdminBanner("✓ Cambios aplicados."); };
-    document.getElementById("saveChangesBtn").onclick=()=>{ collectAdminInputs(); localStorage.setItem(STORAGE_KEY,JSON.stringify(config)); refreshAll(); closeModal("adminModal"); showToast("✓ Guardado"); };
+    document.getElementById("openAdminBtn").onclick=()=>{document.getElementById("pinInput").value="";document.getElementById("pinError").style.display="none";openModal("pinModal");};
+    document.getElementById("unlockAdminBtn").onclick=()=>{if(document.getElementById("pinInput").value===String(config.pin)){closeModal("pinModal");loadAdminForm();openModal("adminModal");}else document.getElementById("pinError").style.display="block";};
+    document.getElementById("addNewItemBtn").onclick=()=>{const name=document.getElementById("newItemName").value.trim(),price=parseFloat(document.getElementById("newItemPrice").value);if(!name||isNaN(price))return showToast("Completa datos");config.menu.push({id:"m"+Date.now(),name,category:document.getElementById("newItemCat").value,price,icon:document.getElementById("newItemIcon").value||"🍴",badge:"",desc:document.getElementById("newItemDesc").value.trim()});renderAdminMenu();showAdminBanner("Plato agregado.");};
+    document.getElementById("applyChangesBtn").onclick=()=>{collectAdminInputs();refreshAll();showAdminBanner("✓ Cambios aplicados.");};
+    document.getElementById("saveChangesBtn").onclick=()=>{collectAdminInputs();localStorage.setItem(STORAGE_KEY,JSON.stringify(config));refreshAll();closeModal("adminModal");showToast("✓ Guardado");};
     document.getElementById("lockAdminBtn").onclick=()=>closeModal("adminModal");
-    document.getElementById("exportJsonBtn").onclick=()=>{ collectAdminInputs(); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:"application/json"})); a.download="Pepito.json"; a.click(); };
-    document.getElementById("importJsonInput").onchange=e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ config={...DEFAULT_CONFIG,...JSON.parse(r.result)}; localStorage.setItem(STORAGE_KEY,JSON.stringify(config)); loadAdminForm(); refreshAll(); showAdminBanner("✓ JSON cargado."); }catch{ showToast("Error JSON"); } }; r.readAsText(f); };
-    async function init(){ const s=localStorage.getItem(STORAGE_KEY); if(s){ try{ config={...DEFAULT_CONFIG,...JSON.parse(s)}; }catch{} } else { try{ const res=await fetch("Pepito.json",{cache:"no-store"}); if(res.ok)config={...DEFAULT_CONFIG,...(await res.json())}; }catch{} } refreshAll(); }
+    document.getElementById("exportJsonBtn").onclick=()=>{collectAdminInputs();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:"application/json"}));a.download="Pepito.json";a.click();};
+    document.getElementById("importJsonInput").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{config={...DEFAULT_CONFIG,...JSON.parse(r.result)};localStorage.setItem(STORAGE_KEY,JSON.stringify(config));loadAdminForm();refreshAll();showAdminBanner("✓ JSON cargado.");}catch{showToast("Error JSON");}};r.readAsText(f);};
+    async function init(){const s=localStorage.getItem(STORAGE_KEY);if(s){try{config={...DEFAULT_CONFIG,...JSON.parse(s)};}catch{}}else{try{const res=await fetch("Pepito.json",{cache:"no-store"});if(res.ok)config={...DEFAULT_CONFIG,...(await res.json())};}catch{}}refreshAll();}
     init();
   </script>
 </body>
 </html>
-
-      
-      -
-        
