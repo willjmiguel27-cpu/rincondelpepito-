@@ -3,181 +3,814 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>El Rincón del Pepito</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>El Rincón del Pepito — Menú Digital</title>
+  <style>
+    :root {
+      --bg: #0b0a09;
+      --surface: #161311;
+      --surface-2: #1f1a16;
+      --border: #3a2d20;
+      --border-active: #f59e0b;
+      --text: #fff8f0;
+      --muted: #b8a898;
+      --amber: #f59e0b;
+      --orange: #ea580c;
+      --crimson: #b91c1c;
+      --green: #10b981;
+      --green-dark: #064e3b;
+      --red: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 110px;
+      line-height: 1.4;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 10, 9, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #2a2118;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rate-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rate-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .rate-text {
+      min-width: 0;
+    }
+
+    .rate-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rate-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .rate-pill {
+      border: 1px solid var(--amber);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .gear-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--amber);
+      background: #1c1611;
+      color: var(--amber);
+      font-size: 19px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .gear-btn:hover { background: rgba(245, 158, 11, 0.18); transform: rotate(25deg); }
+
+    /* HERO */
+    .hero {
+      margin: 12px;
+      padding: 20px 18px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #7f1d1d 0%, #c2410c 52%, #f59e0b 100%);
+      box-shadow: 0 14px 36px rgba(234, 88, 12, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .status-pill, .hours-pill {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill.open { border-color: #34d399; color: #a7f3d0; }
+    .status-pill.closed { border-color: #fca5a5; color: #fecaca; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(253, 230, 138, 0.5);
+      color: #fde68a;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-grid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 7vw, 38px);
+      line-height: 1.05;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .hero h1 span { color: #fde047; }
+
+    .hero p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 260px;
+    }
+
+    .salsa-box {
+      flex-shrink: 0;
+      width: 92px;
+      height: 92px;
+      border-radius: 20px;
+      background: rgba(11, 10, 9, 0.72);
+      border: 1.5px solid #fde047;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+    }
+    .salsa-box .emoji { font-size: 32px; margin-bottom: 4px; }
+    .salsa-box span { font-size: 10px; font-weight: 900; color: #fde047; letter-spacing: 0.05em; }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-primary, .btn-secondary {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1c1206;
+    }
+    .btn-secondary {
+      background: rgba(0, 0, 0, 0.42);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    /* MENU SECTION */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 12px;
+      gap: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .bar {
+      width: 5px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--amber);
+    }
+    .section-title h2 { font-size: 22px; font-weight: 900; }
+    .section-title small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+
+    .dual-badge {
+      background: var(--green-dark);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid #2c231a;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      border: none;
+      background: transparent;
+      color: #d6c8b8;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #160f07;
+    }
+
+    /* CARDS */
+    .menu-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid #2f2419;
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card.in-cart {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: -9px;
+      right: 14px;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1a1106;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .card-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .card-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: #231c15;
+      border: 1px solid #3c2e20;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      flex-shrink: 0;
+    }
+
+    .card-info { flex: 1; min-width: 0; }
+    .card-info h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .card-info p { font-size: 12.5px; color: var(--muted); }
+
+    .price-box {
+      text-align: right;
+      background: #1d1712;
+      border: 1px solid #3a2d20;
+      border-radius: 12px;
+      padding: 6px 10px;
+      flex-shrink: 0;
+    }
+    .price-usd { font-size: 16px; font-weight: 900; color: #fde047; }
+    .price-bs { font-size: 11px; font-weight: 700; color: #6ee7b7; white-space: nowrap; }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cat-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #fdba74;
+      background: rgba(234, 88, 12, 0.14);
+      border: 1px solid rgba(234, 88, 12, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .add-btn {
+      border: none;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1c1206;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #241c15;
+      border: 1px solid var(--amber);
+      border-radius: 999px;
+      padding: 4px 6px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .qty-btn.minus { background: #dc2626; color: #fff; }
+    .qty-btn.plus { background: #fde047; color: #1c1206; }
+    .qty-num { font-weight: 900; font-size: 14px; min-width: 18px; text-align: center; }
+
+    /* FLOATING CART BAR */
+    .cart-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 45;
+      max-width: 700px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #991b1b, #ea580c, #f59e0b);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .cart-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cart-badge-wrap {
+      position: relative;
+      font-size: 24px;
+    }
+    .cart-count {
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      background: #fde047;
+      color: #1c1206;
+      font-size: 11px;
+      font-weight: 900;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
+
+    .cart-total-usd { font-size: 18px; font-weight: 900; color: #fff; line-height: 1.1; }
+    .cart-total-bs { font-size: 12px; font-weight: 800; color: #fef08a; }
+
+    .view-cart-btn {
+      border: none;
+      background: #fde047;
+      color: #1c1206;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 90;
+      background: #059669;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      background: #14110e;
+      border: 1px solid #3a2d20;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal.center {
+      max-width: 360px;
+      border-radius: 20px;
+      margin: auto;
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid #2b2219;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1b1612;
+    }
+    .modal-head h3 { font-size: 17px; font-weight: 900; }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #443526;
+      background: #241c15;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid #2b2219;
+      background: #1b1612;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* DELIVERY SELECTOR */
+    .delivery-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .delivery-option {
+      border: 1.5px solid #3a2d20;
+      background: #1d1712;
+      color: #e5d8c8;
+      border-radius: 14px;
+      padding: 12px 10px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .delivery-option .big { font-size: 26px; }
+    .delivery-option.active {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d6c8b8;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], input[type="number"], input[type="password"], input[type="time"], select, textarea {
+      width: 100%;
+      background: #0f0c0a;
+      border: 1px solid #3e3022;
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--amber); }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #1b1612;
+      border: 1px solid #2f2419;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .summary-box {
+      background: #1b1612;
+      border: 1px solid #3a2d20;
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .summary-row { display: flex; justify-content: space-between; }
+    .summary-row.total { font-size: 16px; font-weight: 900; color: #fde047; border-top: 1px dashed #3e3022; padding-top: 8px; margin-top: 2px; }
+
+    .wa-btn {
+      width: 100%;
+      border: none;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* ADMIN TABS */
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .admin-tab {
+      border: 1px solid #3a2d20;
+      background: #1c1611;
+      color: #d6c8b8;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .admin-tab.active {
+      background: var(--amber);
+      color: #1c1206;
+      border-color: var(--amber);
+    }
+
+    .admin-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px;
+    }
+    .day-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #1c1611;
+      border: 1px solid #3a2d20;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-item-row {
+      background: #1b1612;
+      border: 1px solid #33271c;
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-amber { background: var(--amber); color: #1a1106; }
+    .btn-green { background: #10b981; color: #052e16; }
+    .btn-dark { background: #292119; color: #fff; border: 1px solid #453526; }
+    .btn-red { background: #b91c1c; color: #fff; }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen">
-  <div id="app" class="max-w-xl mx-auto p-4 pb-28">
-    <header class="flex items-center justify-between border-b border-zinc-800 pb-4 mb-5">
-      <div>
-        <h1 class="text-2xl font-bold text-orange-500">El Rincón del Pepito</h1>
-        <p id="estado-local" class="text-xs text-zinc-400">Cargando catálogo...</p>
+<body>
+
+  <div id="toast" class="toast">Agregado</div>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="rate-wrap">
+      <div class="rate-icon">Bs.</div>
+      <div class="rate-text">
+        <div class="rate-label">Conversor tasa del día</div>
+        <div class="rate-value" id="topRateText">1 USD = 55,00 Bs.</div>
       </div>
-      <button id="btn-settings" type="button" class="px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm">
-        ⚙️ Ajustes
-      </button>
-    </header>
-
-    <section class="mb-6">
-      <h2 class="text-lg font-semibold text-amber-400 mb-3">Menú</h2>
-      <div id="menu-lista" class="space-y-3"></div>
-    </section>
-
-    <section class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
-      <h2 class="text-lg font-semibold text-red-400">Tu pedido</h2>
-      <div id="carrito-lista" class="text-sm text-zinc-300 space-y-1">Vacío</div>
-      <label class="block text-xs text-zinc-400">
-        Zona de delivery
-        <select id="zona-select" class="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-sm"></select>
-      </label>
-      <div id="totales" class="text-sm font-semibold pt-2 border-t border-zinc-800">Total: $0.00</div>
-      <button id="btn-whatsapp" type="button" class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-400 text-zinc-950 font-bold">
-        Enviar pedido por WhatsApp
-      </button>
-    </section>
-  </div>
-
-  <div id="modal-settings" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl p-5 w-full max-w-md space-y-3">
-      <div class="flex justify-between items-center">
-        <h3 class="font-bold text-lg">Ajustes locales (⚙️)</h3>
-        <button id="btn-close-settings" type="button" class="text-zinc-400">✕</button>
-      </div>
-      <label class="block text-xs text-zinc-400">
-        Tasa Bs. por USD
-        <input id="input-tasa" type="number" step="0.01" class="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-sm" />
-      </label>
-      <label class="block text-xs text-zinc-400">
-        WhatsApp (sin +)
-        <input id="input-wa" type="text" class="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-sm" />
-      </label>
-      <button id="btn-save-settings" type="button" class="w-full py-2.5 rounded-lg bg-orange-500 text-zinc-950 font-bold">
-        Guardar en este teléfono
-      </button>
     </div>
-  </div>
+    <div class="topbar-right">
+      <div class="rate-pill" id="topRatePill">TASA: 55.00</div>
+      <button class="gear-btn" id="openAdminBtn" title="Ajustes / Admin" aria-label="Ajustes / Admin">⚙️</button>
+    </div>
+  </header>
 
-  <script>
-    const PEPITO_JSON_RAW_URL = "https://raw.githubusercontent.com/willjmiguel27-cpu/rincondelpepito-/main/pepito.json";
-    const CACHE_KEY = "rincon_pepito_cache_v1";
+  <!-- HERO -->
+  <section class="hero">
+    <div class="status-row">
+      <div class="status-pill open" id="statusPill">● ABIERTO AHORA</div>
+      <div class="hours-pill" id="hoursPill">🕒 5:30 PM – 11:30 PM</div>
+    </div>
+    <div class="hero-badge">🔥 SABOR CALLEJERO BRUTAL</div>
+    <div class="hero-grid">
+      <div>
+        <h1>El Rincón del <span>Pepito</span></h1>
+        <p>Arma tu combo, calcula al instante en $ y Bs. y envía tu pedido directo a nuestro WhatsApp.</p>
+      </div>
+      <div class="salsa-box">
+        <div class="emoji">🥖</div>
+        <span>FULL SALSA</span>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('menuAnchor').scrollIntoView({behavior:'smooth'})">🍴 Explorar Menú</button>
+      <button class="btn-secondary" id="heroCartBtn">🛍️ Carrito (0)</button>
+    </div>
+  </section>
 
-    let state = {
-      activa: true,
-      mensajeBloqueo: "Catálogo en pausa por renovación de suscripción.",
-      whatsapp: "584149022627",
-      tasaBs: 60.5,
-      zonas: [
-        { nombre: "Centro", precioUsd: 1.0 },
-        { nombre: "La Fundación", precioUsd: 2.0 }
-      ],
-      menu: [
-        { id: 1, nombre: "Pepito Mixto", precioUsd: 5.0 },
-        { id: 2, nombre: "Pepito de Lomito", precioUsd: 6.5 }
-      ],
-      carrito: {}
-    };
+  <!-- MENU -->
+  <main class="container" id="menuAnchor">
+    <div class="section-head">
+      <div class="section-title">
+        <div class="bar"></div>
+        <div>
+          <h2>Nuestro Menú</h2>
+          <small>Toca + Agregar para armar tu pedido</small>
+        </div>
+      </div>
+      <div class="dual-badge">Precios $ / Bs.</div>
+    </div>
 
-    function bloquearPantalla(mensaje) {
-      document.body.innerHTML = `
-        <main class="min-h-screen flex items-center justify-center p-6 text-center">
-          <div class="max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
-            <h1 class="text-xl font-bold text-orange-500">El Rincón del Pepito</h1>
-            <p class="text-sm text-zinc-300">${mensaje}</p>
-            <a href="https://wa.me/${state.whatsapp}" class="inline-block px-4 py-2.5 rounded-lg bg-green-500 text-zinc-950 font-bold">
-              Contactar por WhatsApp
-            </a>
-          </div>
-        </main>`;
-    }
+    <div class="tabs" id="categoryTabs">
+      <button class="tab-btn active" data-cat="Todos">Todos</button>
+      <button class="tab-btn" data-cat="Combos">Combos</button>
+      <button class="tab-btn" data-cat="Individual">Individual</button>
+      <button class="tab-btn" data-cat="Bebidas">Bebidas</button>
+      <button class="tab-btn" data-cat="Extras">Extras</button>
+    </div>
 
-    function render() {
-      if (state.activa === false) return bloquearPantalla(state.mensajeBloqueo);
-      document.getElementById("estado-local").textContent = `Tasa: Bs. ${Number(state.tasaBs).toFixed(2)} · WA: ${state.whatsapp}`;
+    <div class="menu-list" id="menuList"></div>
+  </main>
 
-      const menuEl = document.getElementById("menu-lista");
-      menuEl.innerHTML = state.menu.map(item => `
-        <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl p-3">
-          <div>
-            <div class="font-semibold">${item.nombre}</div>
-            <div class="text-xs text-zinc-400">$${Number(item.precioUsd).toFixed(2)} · Bs. ${(item.precioUsd * state.tasaBs).toFixed(2)}</div>
-          </div>
-          <button type="button" onclick="addItem(${item.id})" class="px-3 py-1.5 rounded-lg bg-orange-500 text-zinc-950 font-bold text-sm">+</button>
-        </div>`).join("");
-
-      const zonaSel = document.getElementById("zona-select");
-      const prevZona = zonaSel.value;
-      zonaSel.innerHTML = state.zonas.map((z, i) => `<option value="${i}">${z.nombre} (+$${Number(z.precioUsd).toFixed(2)})</option>`).join("");
-      if (prevZona && state.zonas[prevZona]) zonaSel.value = prevZona;
-
-      const items = Object.values(state.carrito);
-      const cartEl = document.getElementById("carrito-lista");
-      if (!items.length) {
-        cartEl.textContent = "Vacío";
-      } else {
-        cartEl.innerHTML = items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.nombre}</span><span>$${(i.qty * i.precioUsd).toFixed(2)}</span></div>`).join("");
-      }
-
-      const zona = state.zonas[zonaSel.value || 0] || { nombre: "Retiro", precioUsd: 0 };
-      const subtotal = items.reduce((acc, i) => acc + i.qty * i.precioUsd, 0);
-      const totalUsd = subtotal + Number(zona.precioUsd || 0);
-      const totalBs = totalUsd * Number(state.tasaBs || 0);
-      document.getElementById("totales").textContent = `Total: $${totalUsd.toFixed(2)} / Bs. ${totalBs.toFixed(2)}`;
-    }
-
-    window.addItem = (id) => {
-      const prod = state.menu.find(m => m.id === id);
-      if (!prod) return;
-      state.carrito[id] = state.carrito[id] ? { ...state.carrito[id], qty: state.carrito[id].qty + 1 } : { ...prod, qty: 1 };
-      render();
-    };
-
-    document.getElementById("zona-select").addEventListener("change", render);
-    document.getElementById("btn-whatsapp").addEventListener("click", () => {
-      const items = Object.values(state.carrito);
-      if (!items.length) return alert("Agrega al menos un pepito.");
-      const zona = state.zonas[document.getElementById("zona-select").value || 0] || { nombre: "Retiro", precioUsd: 0 };
-      const subtotal = items.reduce((acc, i) => acc + i.qty * i.precioUsd, 0);
-      const totalUsd = subtotal + Number(zona.precioUsd || 0);
-      const totalBs = totalUsd * Number(state.tasaBs || 0);
-      const lineas = items.map(i => `- ${i.qty}x ${i.nombre} ($${(i.qty * i.precioUsd).toFixed(2)})`).join("\n");
-      const msg = `Hola, quiero hacer este pedido en El Rincón del Pepito:\n${lineas}\nZona: ${zona.nombre} ($${Number(zona.precioUsd).toFixed(2)})\nTotal: $${totalUsd.toFixed(2)} (Bs. ${totalBs.toFixed(2)})`;
-      window.open(`https://wa.me/${state.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
-    });
-
-    const modal = document.getElementById("modal-settings");
-    document.getElementById("btn-settings").addEventListener("click", () => {
-      document.getElementById("input-tasa").value = state.tasaBs;
-      document.getElementById("input-wa").value = state.whatsapp;
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    });
-    document.getElementById("btn-close-settings").addEventListener("click", () => {
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    });
-    document.getElementById("btn-save-settings").addEventListener("click", () => {
-      state.tasaBs = Number(document.getElementById("input-tasa").value) || state.tasaBs;
-      state.whatsapp = (document.getElementById("input-wa").value || state.whatsapp).replace(/\D/g, "");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      render();
-    });
-
-    async function init() {
-      try {
-        const res = await fetch(`${PEPITO_JSON_RAW_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const remoto = await res.json();
-        state = { ...state, ...remoto };
-        localStorage.setItem(CACHE_KEY, JSON.stringify(remoto));
-      } catch (_) {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) state = { ...state, ...JSON.parse(cached) };
-      }
-      render();
-    }
-    init();
-  </script>
-</body>
-      </html>
-      
+  <!-- FLOATING CART BAR -->
+  <div class="cart-bar">
+    <div class="cart-bar-left">
+      <div class="cart-badge-wrap">
+        🛒
+        <span class="cart-count" id="cartCount">0</span>
+      </div>
+      <div>
+        <div class="cart-total-usd" id="cartTotalUsd">$0.00</div>
+        <div class="c
